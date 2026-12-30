@@ -44,7 +44,7 @@ static func keeper(minute:float)->Vector2:
 static func port_site(p:Vector2,minute:float)->String:
 	if p.distance_to(LAND)<1.19: return "port_dock"
 	if p.distance_to(BELL)<1.49: return "bell"
-	if p.distance_to(keeper(minute))<1.27: return "apprentice"
+	if minute>=360. and minute<1200. and p.distance_to(keeper(minute))<1.27: return "apprentice"
 	if p.distance_to(MARKET)<1.57: return "market"
 	if p.distance_to(TEA)<1.59: return "tea"
 	return ""

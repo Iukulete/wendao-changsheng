@@ -11,6 +11,8 @@ var wood:=AudioStreamPlayer.new()
 var wash:=AudioStreamPlayer.new()
 var coals:=AudioStreamPlayer.new()
 var crackle_left:=.15
+var dock_time:=0.
+var mallet:=AudioStreamPlayer.new()
 var rng:=RandomNumberGenerator.new()
 var last_step:=0
 var last_age:=-1.
@@ -35,6 +37,8 @@ func _ready():
 	build(surf,"surf",12.,-10.)
 	build(touch,"foot",.24,-11.)
 	build(wood,"wood",.39,-9.)
+	add_child(mallet)
+	mallet.stream=wood.stream
 	build(taps,"bronze",1.24,-7.)
 	build(far,"distant",1.53,-10.)
 	build(wash,"water",.71,-8.)
@@ -209,7 +213,25 @@ func sync(s,dt:float,menu:bool,walking:bool):
 		slipping=false
 	if s.home.hooked() and not tug: wash.play()
 	tug=s.home.hooked()
-	if s.home.anchored or s.wright.present(s.clock().minute()):
+	if s.in_port():
+		var minute:int=s.clock().minute()
+		var local:Vector2=s.pos-Session.Route.PIER
+		dock_time-=dt
+		if dock_time<=0. and minute>=360 and minute<1140:
+			var distance:=local.distance_to(Vector2(-.39,-1.49))
+			if distance<7.4 and not mallet.playing:
+				mallet.volume_db=-15.-1.7*distance
+				mallet.pitch_scale=rng.randf_range(.75,.88)
+				mallet.play()
+			dock_time=rng.randf_range(1.3,3.1)
+		var stove_gap:=local.distance_to(Session.Life.SOUP)
+		if Session.Life.present(Session.Life.COOK,minute) and stove_gap<4.2:
+			crackle_left-=dt
+			if crackle_left<=0.:
+				coals.volume_db=-18.-stove_gap*3.
+				coals.play()
+				crackle_left=.33
+	elif s.home.anchored or s.wright.present(s.clock().minute()):
 		var distance:float=.3 if s.home.anchored else s.pos.distance_to(Session.Wright.STOVE)
 		if distance<5.:
 			crackle_left-=dt

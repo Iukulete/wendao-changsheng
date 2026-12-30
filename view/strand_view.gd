@@ -19,6 +19,7 @@ var home:=preload("res://view/boat_home.gd").new()
 var rig:=preload("res://view/rigging.gd").new()
 var skiff:=preload("res://view/skiff.gd").new()
 var passage_view:=preload("res://view/fairway.gd").new()
+var carp:=preload("res://view/fish_lantern.gd").new()
 var watch:=preload("res://view/whale_watch.gd").new()
 var cam:=Camera3D.new()
 var mirror:=SubViewport.new()
@@ -78,6 +79,7 @@ func build():
 	land.ocean.set_shader_parameter("reflection",mirror.get_texture())
 	add_child(watch)
 	add_child(skiff)
+	skiff.rig.add_child(carp)
 	add_child(passage_view)
 	watch.set_reflection(mirror.get_texture())
 	land.ocean.set_shader_parameter("berth",Map.PIER)
@@ -199,6 +201,7 @@ func sync(s,dt:float,walking:bool,snap:=false):
 	rise=center.y
 	var rebuilt:bool=s.skiff.stage>0
 	passage_view.sync(s,dark,timer)
+	carp.sync(s.life.served>=0,dark,timer)
 	var flow:=Session.Route.current(s.boat,s.clock().tide_level())
 	land.ocean.set_shader_parameter("channel",Vector4(float(rebuilt),flow,float(s.route.answered),float(s.route.west)))
 	land.ocean.set_shader_parameter("berth",s.home_berth())

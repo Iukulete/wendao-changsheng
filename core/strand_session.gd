@@ -25,6 +25,8 @@ var boat := Map.PIER
 var skiff:=Map.Skiff.new()
 const Route=preload("res://core/fairway.gd")
 var route:=Route.new()
+const Life=preload("res://core/quay_life.gd")
+var life:=Life.new()
 var aboard := false
 var heading := Vector2.RIGHT
 var seen := false
@@ -95,6 +97,23 @@ func offshore()->bool:
 
 func in_port()->bool:
 	return not aboard and pos.x>=Route.PIER.x-4.
+
+func local_person()->int:
+	if not in_port() or still(): return -1
+	return life.nearest(pos-Route.PIER,clock().minute()+seconds)
+
+func speak_local()->bool:
+	var person:=local_person()
+	if person<0: return false
+	message=life.speak(person,clock().elapsed(),route.answered)
+	return not message.is_empty()
+
+func wait_market():
+	if not in_port() or still(): return
+	var held:=life.carrying()
+	progress(Life.minutes_until_next(clock().minute()))
+	if held and not life.carrying(): message="满仓已经下工。柳婶把那碗汤重新热过，端上桌了。"
+	else: message=["渔船回来了。西埠头开始卖鱼。","塔吊底下，又卸了两箱货。","晚饭开锅，汤香飘到了桥头。","摊子收了，老鲍提灯巡夜。"][Life.shift(clock().minute())]
 
 func at_sea()->bool:
 	return aboard and Route.at_sea(boat)
@@ -422,6 +441,7 @@ func progress(minutes: int):
 	if still(): return
 	for i in minutes:
 		craft.clock.advance(1)
+		life.update(clock().elapsed())
 		if clock().minute()==Rules.WAKE:
 			var catch_note:=home.dawn(not net.out())
 			if catch_note!="": message=catch_note
@@ -635,6 +655,7 @@ func interact() -> void:
 	if in_port():
 		match id:
 			"port_dock":
+				if life.carrying(): life.taken=-1
 				aboard=true
 				route.west=true
 				pos=on_deck()
@@ -762,7 +783,7 @@ func snapshot() -> Dictionary:
 	return {"version":1,"pos":[pos.x,pos.y],"boat":[boat.x,boat.y],"aboard":aboard,
 		"answered":answered,"wright":wright.record(),"passage":passage.record(),"home":home.record(),"whale":whale.record(),"rig":rig.record(),
 		"seen":seen,"visited":visited,"returned":returned,"skill":skill,"robe":robe,"selected":selected,
-		"elapsed":clock().elapsed(),"exposure":exposure,"craft":craft.record(),"motor":motor.record(),"net":net.record(),"skiff":skiff.record(),"route":route.record()}
+		"elapsed":clock().elapsed(),"exposure":exposure,"craft":craft.record(),"motor":motor.record(),"net":net.record(),"skiff":skiff.record(),"route":route.record(),"quay":life.record()}
 
 static func restore(s: Dictionary):
 	if not s.get("craft") is Dictionary: return null
@@ -811,6 +832,8 @@ static func restore(s: Dictionary):
 	if s.has("skiff") and not fresh.skiff.restore(s.skiff,fresh.passage.landed,loadout.lit(),not s.aboard and not fresh.offshore()): return null
 	if not fresh.route.restore(s.get("route",fresh.route.record()),int(s.elapsed),fresh.skiff.complete(),fresh.boat): return null
 	if not s.has("route") and Route.at_sea(fresh.boat): return null
+	if s.has("quay") and not fresh.life.restore(s.quay,int(s.elapsed),fresh.route.moored,fresh.route.first): return null
+	if fresh.life.carrying() and not fresh.in_port(): return null
 	if fresh.skiff.complete():
 		var d:Vector2=(fresh.boat-Map.MARKER).abs()
 		if d.x<Map.Skiff.CLEARANCE.x-.001 and d.y<Map.Skiff.CLEARANCE.y-.001: return null

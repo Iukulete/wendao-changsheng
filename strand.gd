@@ -306,8 +306,11 @@ func _unhandled_input(e):
 				deck_action("anchor")
 			elif not s.aboard and not s.preview and s.nearest()=="slip":
 				s.passage.looking=true
+		KEY_Y: s.wait_market()
 		KEY_R:
-			if s.draw_dew(): sounds.strike()
+			if s.in_port():
+				if s.speak_local(): sounds.wood.play()
+			elif s.draw_dew(): sounds.strike()
 			elif not s.aboard: s.twist()
 		KEY_Q: s.switch_cell()
 		KEY_X: s.recover()

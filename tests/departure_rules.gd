@@ -109,7 +109,19 @@ func voyage(use_rack:bool):
 	s.interact()
 	check(s.in_port() and s.nearest()=="port_dock" and s.protected_now() and not s.yard_available(),"disembark")
 	check(reload(s)!=null,"pier save")
-	for minute in [0,10,18,27,35]:
+	var landing:Vector2=s.pos
+	var previous:=s.snapshot()
+	previous.erase("quay")
+	check(S.restore(previous)!=null,"0.9.7 port save")
+	for jump in 4:
+		if s.clock().minute()==420: break
+		s.wait_market()
+	s.pos=R.PIER+s.Life.SOUP
+	check(s.speak_local() and s.life.carrying() and reload(s)!=null,"carry from stall")
+	s.pos=R.PIER+s.life.location(s.Life.PORTER,s.clock().minute())
+	check(s.speak_local() and s.life.served>=0 and reload(s)!=null,"served the porter")
+	s.pos=landing
+	for minute in [360,370,378,387,395]:
 		var worker:=R.keeper(minute)
 		check(R.port_walk(worker) and R.port_site(worker,minute)=="apprentice","workshop schedule")
 	check(R.port_site(R.MARKET,0.)=="market","workshop notice")
@@ -135,6 +147,7 @@ func voyage(use_rack:bool):
 	along(s,1,-2.21)
 	s.interact()
 	check(s.route.first==stamp and s.route.answered and not s.aboard and reload(s)!=null,"round trip no fuel")
+	check(reload(s).life.served==s.life.served,"lantern returns home")
 	check(s.craft.taken("rack")==use_rack and not s.motor.installed(),"original island state")
 
 func _init():

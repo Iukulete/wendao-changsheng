@@ -98,6 +98,7 @@ func action():
 
 const Yard=preload("res://view/skiff_hud.gd")
 const Voyage=preload("res://view/voyage_hud.gd")
+const Quay=preload("res://view/quay_hud.gd")
 
 func _input(e):
 	if game.s.whale.playing: return
@@ -513,6 +514,7 @@ func _draw():
 		diamond(point,r,GOLD)
 	Yard.guide(self,s)
 	Voyage.guide(self,s)
+	if s.in_port(): Quay.draw(self,s)
 	if id!="" and banner<=0.:
 		var prompt:String=s.prompt()
 		prompt=("E    " if not s.aboard or s.can_land() or s.east_dock() or s.port_dock() else "F    ")+prompt

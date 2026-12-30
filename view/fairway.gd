@@ -19,6 +19,7 @@ var beacon:=StandardMaterial3D.new()
 var lens:=SphereMesh.new()
 var wheel:=Node3D.new()
 var worker:=preload("res://view/traveler.gd").new()
+var neighbors:=preload("res://view/quay_life.gd").new()
 
 func _ready():
 	add_child(reefs)
@@ -28,6 +29,7 @@ func _ready():
 	quay.build()
 	port.add_child(worker)
 	worker.build(dock)
+	port.add_child(neighbors)
 	cliffs.build()
 	reefs.formations=cliffs.formations
 	lens.radial_segments=12
@@ -139,6 +141,9 @@ func sync(s,dark:float,t:float):
 	dock.dusk(dark)
 	wheel.rotation.z=t*.147
 	var minute:float=s.clock().minute()+s.seconds
+	neighbors.sync(s,minute,dark,t)
+	worker.visible=minute>=360. and minute<1200.
+	worker.contact.visible=worker.visible
 	var at:=Route.keeper(minute)
 	var step:=Route.keeper(minute+.04)-at
 	var facing:=0
