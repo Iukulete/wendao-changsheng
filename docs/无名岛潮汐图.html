@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>归舟 · 无名岛潮汐与路线</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101e24;color:#efe9d9;font-family:system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1220px;margin:auto;padding:4vh 4vw 28px}
+header,.nav,.line,.key{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{border-bottom:1px solid #496068;padding-bottom:18px}
+h1,h2{margin:0;font:normal clamp(28px,3.5vw,44px) "Songti SC","STSong","SimSun",serif;letter-spacing:.06em}
+h2{font-size:clamp(24px,2.1vw,32px);line-height:1.4}
+small,.hint{color:#a9c3c2;letter-spacing:.1em;font-size:13px}
+header small{display:block;margin-bottom:9px;color:#e7b975}
+.hint{max-width:17em;text-align:right;line-height:1.8}
+input{position:absolute;clip-path:inset(50%);width:1px;height:1px}
+.nav{margin:18px 0;gap:6px}
+label{cursor:pointer;flex:1;display:flex;align-items:center;justify-content:center;gap:.7em;padding:13px 3px;border:1px solid #37515a;color:#bbd0cf;border-radius:5px;font-size:15px}
+label b,.line b{font:500 19px/1.2 ui-monospace,Consolas,monospace}
+label:hover{background:#20373e}
+#dawn:checked~.nav [for=dawn],#low:checked~.nav [for=low],#night:checked~.nav [for=night],#cut:checked~.nav [for=cut]{background:#ecce94;color:#18292b;border-color:#ecce94}
+#dawn:focus-visible~.nav [for=dawn],#low:focus-visible~.nav [for=low],#night:focus-visible~.nav [for=night],#cut:focus-visible~.nav [for=cut]{outline:2px solid #fff;outline-offset:3px}
+article{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(270px,1fr);border:1px solid #36505a;border-radius:10px;overflow:hidden;background:#14262e}
+.figure{display:flex;align-items:center;background:#153742}
+svg{width:100%;height:auto;display:block}
+.land{fill:#44675f;stroke:#8ba58d;stroke-width:2}
+.ridge{fill:none;stroke:#739687;stroke-width:1.25;opacity:.53}
+.path{fill:none;stroke:#f8e5b7;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.islet{fill:#536f67;stroke:#8ba58d;stroke-width:2}
+.t{font-size:19px;fill:#fcf1d8;paint-order:stroke;stroke:#213c3c;stroke-width:5;stroke-linejoin:round}
+.mark{stroke:#132f32;stroke-width:4;fill:#f0d090}
+#shoreline{fill:#937f5a;opacity:.13}
+#bridge{opacity:0;stroke:#9cfff1;stroke-dasharray:8 10}
+#danger,#broken,#detour,#salvage{display:none}
+#dawn:checked~article #salvage,#low:checked~article #detour,#night:checked~article #danger,#cut:checked~article #danger,#cut:checked~article #broken{display:inline}
+#low:checked~article #shoreline,#night:checked~article #shoreline{opacity:.9}
+#low:checked~article #bridge,#night:checked~article #bridge{opacity:1}
+#night:checked~article .figure,#cut:checked~article .figure{background:#10232e}
+#night:checked~article .land,#cut:checked~article .land{fill:#294348}
+#night:checked~article #bridge{stroke:#ffbf88}
+#cut:checked~article #start,#night:checked~article #start{opacity:.65}
+aside{padding:clamp(17px,2.3vw,32px);border-left:1px solid #36505a;align-content:center}
+section{display:none}
+#dawn:checked~article .dawn,#low:checked~article .low,#night:checked~article .night,#cut:checked~article .cut{display:block}
+.line{padding-bottom:19px;font-size:13px;color:#91d5c4}
+.line b{color:#ebd5aa}
+p{line-height:1.85;color:#c7d5d5;font-size:15px;margin:1em 0 0}
+.note{border-top:1px solid #385057;padding-top:15px;font-size:14px;color:#e1c497}
+.key{flex-wrap:wrap;justify-content:flex-start;gap:10px 26px;font-size:13px;color:#bbcdce;margin:18px 0}
+.key i{border-top:3px solid #f8e5b7;display:inline-block;width:24px;vertical-align:middle;margin-right:8px}
+.key span:nth-child(2) i{border-top:3px dashed #9cfff1}
+.key span:nth-child(3) i{border-top:3px dashed #ffbf88}
+footer{border-top:1px solid #36505a;padding-top:14px;color:#91aeaf;font-size:13px;line-height:1.8}
+@media(max-width:860px){article{grid-template-columns:1fr}aside{border:0;border-top:1px solid #36505a}.nav label{flex-direction:column;gap:4px;font-size:13px}label b{font-size:16px}.hint{display:none}main{padding:22px 3vw}svg .t{font-size:22px}}
+</style>
+<main>
+<header><div><small>问道 · 归舟　 /　第一盏灯</small><h1>无名岛的四个时刻</h1></div><div class="hint">切换时间，观察潮沟与回程路线<br>关卡设计草图　0.1</div></header>
+<input name="hour" id="dawn" type="radio" checked aria-label="清晨 07:00">
+<input name="hour" id="low" type="radio" aria-label="退潮 17:00">
+<input name="hour" id="night" type="radio" aria-label="寂潮 23:10">
+<input name="hour" id="cut" type="radio" aria-label="次日 00:43">
+<div class="nav">
+<label for="dawn"><b>07:00</b>醒来</label>
+<label for="low"><b>17:00</b>露滩</label>
+<label for="night"><b>23:10</b>寂潮</label>
+<label for="cut"><b>00:43</b>涨水</label>
+</div>
+<article>
+<div class="figure">
+<svg viewBox="0 0 800 530" role="img" aria-label="无名岛路线示意图。西南沙滩至东部下水口之间有两条路。北线经过晒架、岩洞与浮标。南线经过旧灯和潮间带，涨水后中断。">
+<defs>
+ <path id="coast" d="M64 357Q55 328 94 300L88 255L124 232L159 166L233 151L259 92L336 73L402 92L438 77L507 96L523 140L573 170L616 166L649 215L622 258L657 297L702 316L723 354L691 401L650 411L632 390L636 350L583 314L553 273L474 257L418 270L379 314L407 353L373 396L308 402L254 447L207 434L149 465L108 438L80 433Z"/>
+ <pattern id="waves" width="84" height="43" patternUnits="userSpaceOnUse"><path d="M3 16q6 4 13 0t13 0m27 18q5 3 11 0" fill="none" stroke="#91d2d2" opacity=".14" stroke-linecap="round" stroke-width="1.5"/></pattern>
+ <g id="pine"><path d="M-2 3V-21M0-24L-11-8H10ZM0-34L-8-18H7Z" stroke="#294c45" stroke-width="2" fill="#27493f"/></g>
+ <g id="glow"><circle r="25" fill="#f2c77e" opacity=".3"/><circle r="17" fill="none" stroke="#f2c77e" stroke-width="2"/></g>
+</defs>
+<rect width="800" height="530" fill="url(#waves)"/>
+<use href="#coast" fill="none" stroke="#32727b" stroke-width="55" opacity=".38"/>
+<use href="#coast" fill="none" stroke="#64a89d" stroke-width="23" opacity=".5"/>
+<path id="shoreline" d="M343 345Q444 382 469 363L513 330L547 345L568 376L653 352L685 391L560 433L519 416L469 439L391 404L349 405Z"/>
+<use href="#coast" class="land"/>
+<path d="M74 359L129 380L194 362L227 389L283 362L338 326L385 327L395 356L366 387L302 392L251 434L206 422L150 450L114 423L87 420Z" fill="#b09b74"/>
+<path class="ridge" d="M126 267L178 184L250 174L275 113L351 87L397 111L446 96L485 113L510 156L590 190L625 215L604 241M170 241L197 204L271 188L292 133L346 110L398 132L450 119L494 167M174 348L231 368L303 332L348 282L399 249L491 230L557 250M195 326L238 342L292 303L329 269"/>
+<g opacity=".86"><use href="#pine" x="153" y="229"/><use href="#pine" x="177" y="216"/><use href="#pine" x="185" y="241"/><use href="#pine" x="470" y="143"/><use href="#pine" x="444" y="149"/><use href="#pine" x="502" y="159"/><use href="#pine" x="277" y="302"/><use href="#pine" x="302" y="284"/><use href="#pine" x="271" y="276"/></g>
+<path class="islet" d="M421 315L438 288L476 294L496 313L463 331Z M509 315L525 293L544 312L535 328Z M543 461L552 447L571 455L567 468Z M65 253L46 245L66 217L81 227Z"/>
+<path class="path" d="M311 370Q229 418 153 394L145 308L215 248Q280 234 329 168L399 190L487 196Q554 211 589 246Q675 286 668 370"/>
+<path class="path" opacity=".65" d="M311 370Q306 324 365 256L405 226L399 190"/>
+<path class="path" id="bridge" d="M311 370Q391 358 450 392T551 392L668 370"/>
+<path d="M589 246Q670 265 740 199" fill="none" stroke="#a0bfbf" stroke-width="2.5" stroke-dasharray="2 8"/>
+<g id="salvage"><use href="#glow" x="311" y="370"/><use href="#glow" x="215" y="248"/></g>
+<g id="detour"><use href="#glow" x="668" y="370"/><use href="#glow" x="589" y="246"/></g>
+<g id="danger"><use href="#glow" x="329" y="168"/><text x="25" y="46" class="t" style="fill:#ffd698">寂潮中 · 岩洞可避险</text></g>
+<g id="broken" fill="none" stroke="#f8b187" stroke-width="4"><path d="M468 375l36 36m0-36l-36 36"/></g>
+<g class="mark"><circle cx="153" cy="394" r="8"/><circle cx="311" cy="370" r="8"/><circle cx="215" cy="248" r="8"/><circle cx="329" cy="168" r="8"/><circle cx="487" cy="196" r="8"/><circle cx="589" cy="246" r="8"/><circle cx="668" cy="370" r="8"/></g>
+<g class="t"><text id="start" x="104" y="430">① 湿沙</text><text x="278" y="348">② 旧灯</text><text x="181" y="283">③ 晒架</text><text x="282" y="143">④ 岩洞</text><text x="470" y="174">⑤ 浮标</text><text x="600" y="225">⑥ 下水口</text><text x="611" y="410">⑦ 搁浅木料</text><text x="94" y="300" style="font-size:16px">藤丛</text><text x="430" y="451" style="fill:#c4e5df">退潮脊</text><text x="677" y="180" style="font-size:16px">浅湾航标</text></g>
+<g transform="translate(743 66)" fill="#c2d6cd"><path d="M0-25l-9 34 9-6 9 6Z"/><text x="0" y="32" text-anchor="middle" font-size="15">北</text></g>
+<text x="34" y="502" fill="#96bdbf" font-size="14" letter-spacing="2">南侧浪线　/　示意比例</text>
+</svg>
+</div>
+<aside aria-live="polite">
+<section class="dawn"><div class="line"><b>+26 cm</b>低路被淹</div><h2>缺的那一块板</h2><p>湿沙上醒来。没有船。捡起旧灯和两份漂木，够铺第一块板。沿高路能绕到东边的石台，另两份木料还泡在台下的潮沟里。</p><p>拆掉晒架，马上就能凑够两块板。要留下它，就先探岩洞、采藤，等退潮再来。</p><p class="note">回航时，少掉的那块白布会提醒你，明天得自己搭晾晒处。</p></section>
+<section class="low"><div class="line"><b>−18 cm</b>低路可走</div><h2>刚才那片海能走了</h2><p>从旧灯旁沿礁脊向东。现在捡两份木料，就能保住晒架。东侧上坡直通下水口，回程不用原路折返。</p><p>想快一点，可以先从岩洞等到退潮。浪声变远，水下的旧厂号露出来。</p><p class="note">两条路线都够造筏。等潮的人，少了半天时间，多了一件明天能用的设施。</p></section>
+<section class="night"><div class="line"><b>−21 cm</b>低路可走，寂潮已至</div><h2>走得通，也要想好退路</h2><p>海水还没淹回来，藻光却在一片片熄灭。现在横穿礁脊有暴露风险。</p><p>筏已捆好，可以在下水口安灯。若只拖来一块板，沿高路回岩洞也能活过这一晚。</p><p class="note">真正点亮旧灯时才出现游戏标题。捡灯与造船本身都不会触发。</p></section>
+<section class="cut"><div class="line"><b>−11.94 cm</b>次日 · 低路中断</div><h2>东岸还有一条路</h2><p>海水刚超过露滩阈值。东岸的人可以爬到下水口，从北坡撤回岩洞。水位和寂潮分开结算。</p><p>寂潮到 03:00 才结束。已经放下的浮板仍归你，没捡到的木料下次退潮还能再取。</p><p class="note">没有按时造完筏，也无需读档重来。</p></section>
+</aside>
+</article>
+<div class="key"><span><i></i>常通高路及岸路</span><span><i></i>露出的礁脊</span><span><i></i>寂潮中的礁脊</span></div>
+<footer>关卡设计示意　·　按首日潮位公式推算，−12 cm 为露滩阈值。16:06 露滩，23:10 寂潮开始，次日 00:43 水淹礁脊。图中线条表示计划通路，未做实机碰撞验证。</footer>
+</main>
+</html>

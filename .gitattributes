@@ -1,4 +1,9 @@
 * text=auto
-/LICENSE -text
-/godot/art/** -text
-/godot/shaders/** -text
+*.gd text eol=lf
+*.gdshader text eol=lf
+*.tscn text eol=lf
+*.sh text eol=lf
+*.png binary
+*.ttf binary
+*.glb binary
+*.wav binary

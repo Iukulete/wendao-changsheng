@@ -1,0 +1,17 @@
+{
+  "lamp": {
+    "speaker": "zh_female_gufengshaoyu_uranus_bigtts",
+    "text": "灯芯还是温的……",
+    "direction": "年轻女子在海滩低声自语。刚发现手里的旧灯是暖的，带一点意外和好奇，轻快自然地收住。"
+  },
+  "supper": {
+    "speaker": "zh_male_wennuanahu_uranus_bigtts",
+    "text": "我瞧见你往锅里下鱼，还想着给你送只碗。走近才看清，连我的那只都摆好了。",
+    "direction": "你是一位久居海边的老船匠，嗓音低而微哑，像坐在炉火边与晚辈闲聊。说到最后一句，微微笑起来，有一点意外的感动。"
+  },
+  "alone": {
+    "speaker": "zh_female_gufengshaoyu_uranus_bigtts",
+    "text": "刚醒过来那天，喝一口水都得先把沙子滤掉。现在，居然能坐在自己的船上挑鱼刺了。",
+    "direction": "年轻女子在海边吃晚饭，小声自嘲两句。停一下，后半句忍不住带点得意的笑意，语气很轻。"
+  }
+}
